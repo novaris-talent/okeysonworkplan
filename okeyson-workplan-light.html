@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Okeyson Transformation Work Plan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #F8F9FB;
+      color: #1A1A2E;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #1E1B4B 100%);
+      border-bottom: none;
+      padding: 28px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::after {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      width: 400px; height: 100%;
+      background: radial-gradient(ellipse at top right, rgba(255,255,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-inner { position: relative; z-index: 1; }
+    .eyebrow {
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      color: #A5B4FC; font-style: italic; margin-bottom: 6px;
+    }
+    .header h1 {
+      font-size: 28px; font-weight: 400; color: #fff;
+      letter-spacing: -0.5px; margin-bottom: 4px;
+    }
+    .header-sub {
+      font-size: 13px; color: #C7D2FE; font-style: italic; margin-bottom: 20px;
+    }
+    .gp-label {
+      display: flex; justify-content: space-between;
+      font-size: 11px; margin-bottom: 7px;
+    }
+    .gp-label span:first-child {
+      color: #A5B4FC; letter-spacing: 1.5px; text-transform: uppercase; font-family: monospace;
+    }
+    .gp-label span:last-child { color: #fff; font-family: monospace; }
+    .progress-track {
+      background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 4px; transition: width 0.4s ease;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid #E5E7EB;
+      background: #FFFFFF;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1; min-width: 150px; padding: 14px 18px 12px;
+      border: none; border-bottom: 3px solid transparent;
+      background: transparent; text-align: left; cursor: pointer;
+      transition: background 0.2s; font-family: Georgia, serif;
+    }
+    .tab-btn:hover { background: #F3F4F6; }
+    .tab-btn.active { background: #EEF2FF; }
+    .tab-phase-label {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      font-family: monospace; margin-bottom: 3px; color: #9CA3AF;
+    }
+    .tab-btn.active .tab-phase-label { color: var(--accent); }
+    .tab-phase-title { font-size: 13px; color: #6B7280; margin-bottom: 2px; }
+    .tab-btn.active .tab-phase-title { color: #1E1B4B; }
+    .tab-phase-period { font-size: 11px; color: #9CA3AF; margin-bottom: 7px; }
+    .tab-btn.active .tab-phase-period { color: #6366F1; }
+    .tab-count { font-size: 10px; color: #9CA3AF; font-family: monospace; margin-top: 4px; }
+
+    /* ── BODY ── */
+    .body { padding: 28px 36px; max-width: 1060px; }
+
+    /* Phase panel */
+    .phase-panel { display: none; }
+    .phase-panel.active { display: block; }
+
+    .phase-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 22px;
+    }
+    .phase-title-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .phase-icon { font-size: 24px; }
+    .phase-title { font-size: 20px; font-weight: 600; color: #1E1B4B; }
+    .phase-period { font-size: 12px; color: #6B7280; font-style: italic; margin-bottom: 3px; }
+    .phase-summary { font-size: 13px; color: #4B5563; max-width: 520px; line-height: 1.6; }
+
+    /* View toggle */
+    .view-toggle {
+      display: flex; gap: 2px;
+      background: #E5E7EB; border-radius: 8px; padding: 4px;
+    }
+    .view-btn {
+      padding: 7px 16px; border: none; border-radius: 6px;
+      font-size: 12px; background: transparent; color: #6B7280;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .view-btn.active { color: #fff; }
+
+    /* Stats */
+    .stats-row { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .stat-card {
+      background: #FFFFFF; border: 1px solid #E5E7EB;
+      border-radius: 10px; padding: 12px 18px; min-width: 90px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .stat-card.hl { border-color: #6366F1; }
+    .stat-value { font-size: 20px; font-weight: 600; font-family: monospace; color: #374151; }
+    .stat-card.hl .stat-value { color: var(--accent); }
+    .stat-label { font-size: 10px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* View panels */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Workstreams */
+    .ws-list { display: flex; flex-direction: column; gap: 10px; }
+    .ws-card {
+      background: #FFFFFF; border: 1px solid #E5E7EB;
+      border-radius: 12px; overflow: hidden; transition: border-color 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .ws-card.open { border-color: #6366F1; box-shadow: 0 2px 8px rgba(99,102,241,0.12); }
+    .ws-toggle-btn {
+      width: 100%; padding: 16px 20px; border: none; background: transparent;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; font-family: inherit; transition: background 0.2s;
+    }
+    .ws-toggle-btn:hover { background: #F5F3FF; }
+    .ws-card.open .ws-toggle-btn { background: #EEF2FF; }
+    .ws-left { display: flex; align-items: center; gap: 12px; }
+    .ws-num {
+      width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-family: monospace;
+    }
+    .ws-name { font-size: 14px; color: #1F2937; text-align: left; font-weight: 500; }
+    .ws-meta { font-size: 11px; color: #9CA3AF; margin-top: 2px; text-align: left; }
+    .ws-done-count { color: #059669; margin-left: 8px; }
+    .ws-right { display: flex; align-items: center; gap: 12px; }
+    .ws-mini { width: 64px; }
+    .ws-mini-pct { font-size: 10px; color: #6B7280; text-align: right; margin-top: 3px; font-family: monospace; }
+    .ws-chevron { font-size: 18px; color: var(--accent); line-height: 1; transition: transform 0.2s; display: block; }
+    .ws-card.open .ws-chevron { transform: rotate(45deg); }
+
+    .ws-body {
+      border-top: 1px solid #F3F4F6;
+      padding: 4px 20px 18px;
+      display: none;
+    }
+    .ws-card.open .ws-body { display: block; }
+
+    .week-group { margin-top: 14px; }
+    .week-label {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      font-family: monospace; margin-bottom: 8px; opacity: 1; font-weight: 600;
+    }
+    .task-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .task-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; background: #F9FAFB;
+      border-radius: 8px; border: 1px solid #E5E7EB;
+      transition: all 0.2s;
+    }
+    .task-row.done { background: #F0FDF4; border-color: #BBF7D0; }
+    .task-info { flex: 1; }
+    .task-text { font-size: 13px; line-height: 1.4; color: #374151; }
+    .task-row.done .task-text { color: #3A6A4A; text-decoration: line-through; text-decoration-color: #1A4A2A; }
+    .owner-tag {
+      display: inline-block; margin-top: 5px;
+      font-size: 10px; padding: 2px 8px; border-radius: 4px;
+    }
+    .done-badge { font-size: 10px; color: #059669; font-family: monospace; white-space: nowrap; }
+
+    /* Checkbox */
+    .cb {
+      width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0;
+      border: 1.5px solid #D1D5DB; background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.15s; padding: 0;
+      font-family: Georgia, serif;
+    }
+    .cb.checked { background: #059669; border-color: #059669; }
+    .cb-tick { color: #fff; font-size: 12px; font-weight: bold; line-height: 1; }
+
+    /* Deliverables */
+    .deliv-intro { font-size: 13px; color: #6B7280; font-style: italic; margin-bottom: 14px; }
+    .deliv-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
+    .deliv-row {
+      display: flex; align-items: center; gap: 14px;
+      background: #FFFFFF; border: 1px solid #E5E7EB;
+      border-radius: 10px; padding: 14px 18px; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .deliv-row.done { background: #F0FDF4; border-color: #BBF7D0; }
+    .deliv-num {
+      width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-family: monospace; font-weight: bold;
+    }
+    .deliv-text { flex: 1; font-size: 14px; line-height: 1.5; color: #374151; }
+    .deliv-row.done .deliv-text { color: #16A34A; text-decoration: line-through; text-decoration-color: #86EFAC; }
+    .delivered-badge { font-size: 10px; color: #059669; font-family: monospace; font-weight: 600; }
+
+    .breakdown-title {
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: #9CA3AF; margin-bottom: 12px; font-family: monospace;
+    }
+    .breakdown-list { display: flex; flex-direction: column; gap: 7px; }
+    .breakdown-row {
+      padding: 12px 16px; background: #F9FAFB;
+      border-radius: 8px; border: 1px solid #E5E7EB;
+    }
+    .breakdown-top {
+      display: flex; justify-content: space-between; margin-bottom: 7px;
+    }
+    .breakdown-name-wrap { display: flex; align-items: center; gap: 8px; }
+    .breakdown-dot { width: 7px; height: 7px; border-radius: 2px; opacity: 0.6; }
+    .breakdown-name { font-size: 13px; color: #374151; }
+    .breakdown-count { font-size: 11px; color: #6B7280; font-family: monospace; }
+
+    /* Legend */
+    .legend {
+      margin-top: 28px; padding: 14px 18px;
+      background: #FFFFFF; border-radius: 10px;
+      border: 1px solid #E5E7EB; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 20px;
+    }
+    .legend-title { font-size: 10px; color: #9CA3AF; letter-spacing: 2px; text-transform: uppercase; font-family: monospace; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+    .legend-name { font-size: 12px; color: #374151; }
+    .legend-hint { margin-left: auto; font-size: 11px; color: #9CA3AF; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-inner">
+    <div class="eyebrow">Novaris Consulting × Okeyson Investment Services Limited</div>
+    <h1>Transformation Work Plan</h1>
+    <p class="header-sub">June – November 2026 &nbsp;·&nbsp; 6-Month Engagement</p>
+    <div style="max-width:500px">
+      <div class="gp-label">
+        <span>Overall Progress</span>
+        <span id="global-count">0 / 61 &nbsp;·&nbsp; 0%</span>
+      </div>
+      <div class="progress-track" style="height:6px">
+        <div class="progress-fill" id="global-bar" style="width:0%;background:linear-gradient(90deg,#4F46E5,#059669)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TABS ── -->
+<div class="tabs">
+
+  <button class="tab-btn active" style="--accent:#4F46E5;border-bottom-color:#4F46E5" onclick="switchPhase(0)">
+    <div class="tab-phase-label">Phase 1</div>
+    <div class="tab-phase-title">Discovery &amp; Audit</div>
+    <div class="tab-phase-period">June 2026</div>
+    <div class="progress-track" style="height:3px"><div class="progress-fill tab-bar-0" style="width:0%;background:#4F46E5;height:3px"></div></div>
+    <div class="tab-count tab-count-0">0/16 complete</div>
+  </button>
+
+  <button class="tab-btn" style="--accent:#7C3AED" onclick="switchPhase(1)">
+    <div class="tab-phase-label">Phase 2</div>
+    <div class="tab-phase-title">Design &amp; Alignment</div>
+    <div class="tab-phase-period">July–August 2026</div>
+    <div class="progress-track" style="height:3px"><div class="progress-fill tab-bar-1" style="width:0%;background:#7C3AED;height:3px"></div></div>
+    <div class="tab-count tab-count-1">0/25 complete</div>
+  </button>
+
+  <button class="tab-btn" style="--accent:#2563EB" onclick="switchPhase(2)">
+    <div class="tab-phase-label">Phase 3</div>
+    <div class="tab-phase-title">Implementation &amp; Rollout</div>
+    <div class="tab-phase-period">September–October 2026</div>
+    <div class="progress-track" style="height:3px"><div class="progress-fill tab-bar-2" style="width:0%;background:#2563EB;height:3px"></div></div>
+    <div class="tab-count tab-count-2">0/20 complete</div>
+  </button>
+
+  <button class="tab-btn" style="--accent:#059669" onclick="switchPhase(3)">
+    <div class="tab-phase-label">Phase 4</div>
+    <div class="tab-phase-title">Monitor, Review &amp; Transfer</div>
+    <div class="tab-phase-period">November 2026</div>
+    <div class="progress-track" style="height:3px"><div class="progress-fill tab-bar-3" style="width:0%;background:#059669;height:3px"></div></div>
+    <div class="tab-count tab-count-3">0/11 complete</div>
+  </button>
+
+</div>
+
+<!-- ── BODY ── -->
+<div class="body">
+
+  <!-- ════════════════ PHASE 1 ════════════════ -->
+  <div class="phase-panel active" id="panel-0" style="--accent:#4F46E5">
+
+    <div class="phase-header">
+      <div>
+        <div class="phase-title-row">
+          <span class="phase-icon" style="color:#4F46E5">◎</span>
+          <h2 class="phase-title">Discovery &amp; Audit</h2>
+        </div>
+        <p class="phase-period">Month 1 — June 2026</p>
+        <p class="phase-summary">Deep diagnostic assessment of people, processes, and leadership capability across all operations.</p>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" style="background:#4F46E5;color:#fff" onclick="switchView(0,'workstreams',this)">Workstreams</button>
+        <button class="view-btn" onclick="switchView(0,'deliverables',this)">Deliverables</button>
+      </div>
+    </div>
+
+    <div class="stats-row" style="--accent:#4F46E5">
+      <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Workstreams</div></div>
+      <div class="stat-card"><div class="stat-value">13</div><div class="stat-label">Tasks</div></div>
+      <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Deliverables</div></div>
+      <div class="stat-card hl"><div class="stat-value" id="p0-done">0</div><div class="stat-label">Completed</div></div>
+    </div>
+
+    <div class="view-panel active" id="p0-workstreams">
+      <div class="ws-list">
+
+        <!-- WS 1.1 -->
+        <div class="ws-card" style="--accent:#4F46E5">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left">
+              <div class="ws-num" style="background:rgba(79,70,229,0.13);border:1px solid rgba(79,70,229,0.27);color:#4F46E5">01</div>
+              <div>
+                <div class="ws-name">Organizational Audit</div>
+                <div class="ws-meta">5 tasks <span class="ws-done-count" id="ws-0-0-done" style="display:none"></span></div>
+              </div>
+            </div>
+            <div class="ws-right">
+              <div class="ws-mini">
+                <div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="0-0" style="width:0%;background:#4F46E5;height:3px"></div></div>
+                <div class="ws-mini-pct ws-pct" data-ws="0-0">0%</div>
+              </div>
+              <span class="ws-chevron">+</span>
+            </div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group">
+              <div class="week-label" style="color:#4F46E5">Week 1</div>
+              <div class="task-list">
+                <div class="task-row" id="t-0-0-0"><button class="cb" onclick="toggleTask('0-0-0',0,0)"></button><div class="task-info"><div class="task-text">Kickoff meeting with Okeyson leadership team</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+                <div class="task-row" id="t-0-0-1"><button class="cb" onclick="toggleTask('0-0-1',0,0)"></button><div class="task-info"><div class="task-text">Review current org structure &amp; reporting lines</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+                <div class="task-row" id="t-0-0-2"><button class="cb" onclick="toggleTask('0-0-2',0,0)"></button><div class="task-info"><div class="task-text">Map existing roles and responsibilities</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              </div>
+            </div>
+            <div class="week-group">
+              <div class="week-label" style="color:#4F46E5">Week 2</div>
+              <div class="task-list">
+                <div class="task-row" id="t-0-0-3"><button class="cb" onclick="toggleTask('0-0-3',0,0)"></button><div class="task-info"><div class="task-text">Identify structural overlaps and bottlenecks</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+                <div class="task-row" id="t-0-0-4"><button class="cb" onclick="toggleTask('0-0-4',0,0)"></button><div class="task-info"><div class="task-text">Document informal practices and workarounds</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WS 1.2 -->
+        <div class="ws-card" style="--accent:#4F46E5">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left">
+              <div class="ws-num" style="background:rgba(79,70,229,0.13);border:1px solid rgba(79,70,229,0.27);color:#4F46E5">02</div>
+              <div>
+                <div class="ws-name">Process Audit</div>
+                <div class="ws-meta">4 tasks <span class="ws-done-count" id="ws-0-1-done" style="display:none"></span></div>
+              </div>
+            </div>
+            <div class="ws-right">
+              <div class="ws-mini">
+                <div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="0-1" style="width:0%;background:#4F46E5;height:3px"></div></div>
+                <div class="ws-mini-pct ws-pct" data-ws="0-1">0%</div>
+              </div>
+              <span class="ws-chevron">+</span>
+            </div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group">
+              <div class="week-label" style="color:#4F46E5">Week 2</div>
+              <div class="task-list">
+                <div class="task-row" id="t-0-1-0"><button class="cb" onclick="toggleTask('0-1-0',0,1)"></button><div class="task-info"><div class="task-text">Assess workflows across operations, logistics &amp; admin</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+                <div class="task-row" id="t-0-1-1"><button class="cb" onclick="toggleTask('0-1-1',0,1)"></button><div class="task-info"><div class="task-text">Evaluate existing SOPs (if any)</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              </div>
+            </div>
+            <div class="week-group">
+              <div class="week-label" style="color:#4F46E5">Week 3</div>
+              <div class="task-list">
+                <div class="task-row" id="t-0-1-2"><button class="cb" onclick="toggleTask('0-1-2',0,1)"></button><div class="task-info"><div class="task-text">Identify decision-making &amp; accountability gaps</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+                <div class="task-row" id="t-0-1-3"><button class="cb" onclick="toggleTask('0-1-3',0,1)"></button><div class="task-info"><div class="task-text">Create process maps highlighting inefficiencies</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WS 1.3 -->
+        <div class="ws-card" style="--accent:#4F46E5">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left">
+              <div class="ws-num" style="background:rgba(79,70,229,0.13);border:1px solid rgba(79,70,229,0.27);color:#4F46E5">03</div>
+              <div>
+                <div class="ws-name">HR &amp; Talent Audit</div>
+                <div class="ws-meta">4 tasks <span class="ws-done-count" id="ws-0-2-done" style="display:none"></span></div>
+              </div>
+            </div>
+            <div class="ws-right">
+              <div class="ws-mini">
+                <div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="0-2" style="width:0%;background:#4F46E5;height:3px"></div></div>
+                <div class="ws-mini-pct ws-pct" data-ws="0-2">0%</div>
+              </div>
+              <span class="ws-chevron">+</span>
+            </div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group">
+              <div class="week-label" style="color:#4F46E5">Week 3</div>
+              <div class="task-list">
+                <div class="task-row" id="t-0-2-0"><button class="cb" onclick="toggleTask('0-2-0',0,2)"></button><div class="task-info"><div class="task-text">Conduct interviews with senior leaders</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+                <div class="task-row" id="t-0-2-1"><button class="cb" onclick="toggleTask('0-2-1',0,2)"></button><div class="task-info"><div class="task-text">Run staff focus groups across terminal locations</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+              </div>
+            </div>
+            <div class="week-group">
+              <div class="week-label" style="color:#4F46E5">Week 4</div>
+              <div class="task-list">
+                <div class="task-row" id="t-0-2-2"><button class="cb" onclick="toggleTask('0-2-2',0,2)"></button><div class="task-info"><div class="task-text">Assess current values alignment and behaviours</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+                <div class="task-row" id="t-0-2-3"><button class="cb" onclick="toggleTask('0-2-3',0,2)"></button><div class="task-info"><div class="task-text">Identify leadership-team misalignment areas</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="view-panel" id="p0-deliverables">
+      <p class="deliv-intro">Committed outputs at the close of Discovery &amp; Audit. Tick each off when delivered.</p>
+      <div class="deliv-list">
+        <div class="deliv-row" id="d-0-0"><button class="cb" onclick="toggleDeliv('0-0',0)"></button><div class="deliv-num" style="background:rgba(79,70,229,0.13);border:1px solid rgba(79,70,229,0.27);color:#4F46E5">01</div><div class="deliv-text">Diagnostic report with root cause &amp; gap analysis</div></div>
+        <div class="deliv-row" id="d-0-1"><button class="cb" onclick="toggleDeliv('0-1',0)"></button><div class="deliv-num" style="background:rgba(79,70,229,0.13);border:1px solid rgba(79,70,229,0.27);color:#4F46E5">02</div><div class="deliv-text">Process maps highlighting inefficiencies and bottlenecks</div></div>
+        <div class="deliv-row" id="d-0-2"><button class="cb" onclick="toggleDeliv('0-2',0)"></button><div class="deliv-num" style="background:rgba(79,70,229,0.13);border:1px solid rgba(79,70,229,0.27);color:#4F46E5">03</div><div class="deliv-text">Prioritized list of intervention areas</div></div>
+      </div>
+      <div class="breakdown-title">Task Completion by Workstream</div>
+      <div class="breakdown-list">
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#4F46E5"></div><span class="breakdown-name">Organizational Audit</span></div><span class="breakdown-count" id="bd-0-0">0/5</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-0-0" style="width:0%;background:#4F46E5;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#4F46E5"></div><span class="breakdown-name">Process Audit</span></div><span class="breakdown-count" id="bd-0-1">0/4</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-0-1" style="width:0%;background:#4F46E5;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#4F46E5"></div><span class="breakdown-name">HR &amp; Talent Audit</span></div><span class="breakdown-count" id="bd-0-2">0/4</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-0-2" style="width:0%;background:#4F46E5;height:3px"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PHASE 2 ════════════════ -->
+  <div class="phase-panel" id="panel-1" style="--accent:#7C3AED">
+
+    <div class="phase-header">
+      <div>
+        <div class="phase-title-row">
+          <span class="phase-icon" style="color:#7C3AED">◈</span>
+          <h2 class="phase-title">Design &amp; Alignment</h2>
+        </div>
+        <p class="phase-period">Months 2–3 — July–August 2026</p>
+        <p class="phase-summary">Co-create governance structures, performance frameworks, and process improvements tailored to Okeyson's context.</p>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" style="background:#7C3AED;color:#fff" onclick="switchView(1,'workstreams',this)">Workstreams</button>
+        <button class="view-btn" onclick="switchView(1,'deliverables',this)">Deliverables</button>
+      </div>
+    </div>
+
+    <div class="stats-row" style="--accent:#7C3AED">
+      <div class="stat-card"><div class="stat-value">4</div><div class="stat-label">Workstreams</div></div>
+      <div class="stat-card"><div class="stat-value">19</div><div class="stat-label">Tasks</div></div>
+      <div class="stat-card"><div class="stat-value">6</div><div class="stat-label">Deliverables</div></div>
+      <div class="stat-card hl"><div class="stat-value" id="p1-done">0</div><div class="stat-label">Completed</div></div>
+    </div>
+
+    <div class="view-panel active" id="p1-workstreams">
+      <div class="ws-list">
+
+        <!-- WS 2.1 -->
+        <div class="ws-card" style="--accent:#7C3AED">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left">
+              <div class="ws-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">01</div>
+              <div><div class="ws-name">Governance &amp; Culture Framework</div><div class="ws-meta">6 tasks <span class="ws-done-count" id="ws-1-0-done" style="display:none"></span></div></div>
+            </div>
+            <div class="ws-right">
+              <div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="1-0" style="width:0%;background:#7C3AED;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="1-0">0%</div></div>
+              <span class="ws-chevron">+</span>
+            </div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 5</div><div class="task-list">
+              <div class="task-row" id="t-1-0-0"><button class="cb" onclick="toggleTask('1-0-0',1,0)"></button><div class="task-info"><div class="task-text">Redesign org structure with clear career paths</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+              <div class="task-row" id="t-1-0-1"><button class="cb" onclick="toggleTask('1-0-1',1,0)"></button><div class="task-info"><div class="task-text">Define roles and reporting lines</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 6</div><div class="task-list">
+              <div class="task-row" id="t-1-0-2"><button class="cb" onclick="toggleTask('1-0-2',1,0)"></button><div class="task-info"><div class="task-text">Develop competency framework</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+              <div class="task-row" id="t-1-0-3"><button class="cb" onclick="toggleTask('1-0-3',1,0)"></button><div class="task-info"><div class="task-text">Draft Culture Playbook (values, behaviours, norms)</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 7</div><div class="task-list">
+              <div class="task-row" id="t-1-0-4"><button class="cb" onclick="toggleTask('1-0-4',1,0)"></button><div class="task-info"><div class="task-text">Design RACI matrix for all key functions</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              <div class="task-row" id="t-1-0-5"><button class="cb" onclick="toggleTask('1-0-5',1,0)"></button><div class="task-info"><div class="task-text">Develop SOP templates and workflows</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- WS 2.2 -->
+        <div class="ws-card" style="--accent:#7C3AED">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left">
+              <div class="ws-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">02</div>
+              <div><div class="ws-name">Performance Management Framework</div><div class="ws-meta">4 tasks <span class="ws-done-count" id="ws-1-1-done" style="display:none"></span></div></div>
+            </div>
+            <div class="ws-right">
+              <div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="1-1" style="width:0%;background:#7C3AED;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="1-1">0%</div></div>
+              <span class="ws-chevron">+</span>
+            </div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 6</div><div class="task-list">
+              <div class="task-row" id="t-1-1-0"><button class="cb" onclick="toggleTask('1-1-0',1,1)"></button><div class="task-info"><div class="task-text">Design KPI framework per function</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 7</div><div class="task-list">
+              <div class="task-row" id="t-1-1-1"><button class="cb" onclick="toggleTask('1-1-1',1,1)"></button><div class="task-info"><div class="task-text">Build performance scorecards and review structure</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 8</div><div class="task-list">
+              <div class="task-row" id="t-1-1-2"><button class="cb" onclick="toggleTask('1-1-2',1,1)"></button><div class="task-info"><div class="task-text">Design PIP (Performance Improvement Plan) system</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              <div class="task-row" id="t-1-1-3"><button class="cb" onclick="toggleTask('1-1-3',1,1)"></button><div class="task-info"><div class="task-text">Draft accountability mechanisms</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- WS 2.3 -->
+        <div class="ws-card" style="--accent:#7C3AED">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left">
+              <div class="ws-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">03</div>
+              <div><div class="ws-name">Recruitment &amp; Onboarding System</div><div class="ws-meta">5 tasks <span class="ws-done-count" id="ws-1-2-done" style="display:none"></span></div></div>
+            </div>
+            <div class="ws-right">
+              <div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="1-2" style="width:0%;background:#7C3AED;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="1-2">0%</div></div>
+              <span class="ws-chevron">+</span>
+            </div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 6</div><div class="task-list">
+              <div class="task-row" id="t-1-2-0"><button class="cb" onclick="toggleTask('1-2-0',1,2)"></button><div class="task-info"><div class="task-text">Define hiring competencies by role</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 7</div><div class="task-list">
+              <div class="task-row" id="t-1-2-1"><button class="cb" onclick="toggleTask('1-2-1',1,2)"></button><div class="task-info"><div class="task-text">Design structured interview workflow</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 8</div><div class="task-list">
+              <div class="task-row" id="t-1-2-2"><button class="cb" onclick="toggleTask('1-2-2',1,2)"></button><div class="task-info"><div class="task-text">Draft job descriptions for all key roles</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              <div class="task-row" id="t-1-2-3"><button class="cb" onclick="toggleTask('1-2-3',1,2)"></button><div class="task-info"><div class="task-text">Develop onboarding programme &amp; handbook</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 9</div><div class="task-list">
+              <div class="task-row" id="t-1-2-4"><button class="cb" onclick="toggleTask('1-2-4',1,2)"></button><div class="task-info"><div class="task-text">Create employment contracts and probation structures</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+          </div>
+        </div>
+
+        <!-- WS 2.4 -->
+        <div class="ws-card" style="--accent:#7C3AED">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left">
+              <div class="ws-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">04</div>
+              <div><div class="ws-name">Rewards &amp; Recognition Framework</div><div class="ws-meta">4 tasks <span class="ws-done-count" id="ws-1-3-done" style="display:none"></span></div></div>
+            </div>
+            <div class="ws-right">
+              <div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="1-3" style="width:0%;background:#7C3AED;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="1-3">0%</div></div>
+              <span class="ws-chevron">+</span>
+            </div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 9</div><div class="task-list">
+              <div class="task-row" id="t-1-3-0"><button class="cb" onclick="toggleTask('1-3-0',1,3)"></button><div class="task-info"><div class="task-text">Link rewards criteria to KPIs, values &amp; objectives</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+              <div class="task-row" id="t-1-3-1"><button class="cb" onclick="toggleTask('1-3-1',1,3)"></button><div class="task-info"><div class="task-text">Define recognition frequency and eligibility</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#7C3AED">Week 10</div><div class="task-list">
+              <div class="task-row" id="t-1-3-2"><button class="cb" onclick="toggleTask('1-3-2',1,3)"></button><div class="task-info"><div class="task-text">Design non-monetary recognition programmes</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              <div class="task-row" id="t-1-3-3"><button class="cb" onclick="toggleTask('1-3-3',1,3)"></button><div class="task-info"><div class="task-text">Link reward pathways to career progression</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="view-panel" id="p1-deliverables">
+      <p class="deliv-intro">Committed outputs at the close of Design &amp; Alignment. Tick each off when delivered.</p>
+      <div class="deliv-list">
+        <div class="deliv-row" id="d-1-0"><button class="cb" onclick="toggleDeliv('1-0',1)"></button><div class="deliv-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">01</div><div class="deliv-text">Organizational chart and role charters</div></div>
+        <div class="deliv-row" id="d-1-1"><button class="cb" onclick="toggleDeliv('1-1',1)"></button><div class="deliv-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">02</div><div class="deliv-text">SOPs and workflow documentation</div></div>
+        <div class="deliv-row" id="d-1-2"><button class="cb" onclick="toggleDeliv('1-2',1)"></button><div class="deliv-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">03</div><div class="deliv-text">Recruitment &amp; onboarding process maps</div></div>
+        <div class="deliv-row" id="d-1-3"><button class="cb" onclick="toggleDeliv('1-3',1)"></button><div class="deliv-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">04</div><div class="deliv-text">Performance management toolkit</div></div>
+        <div class="deliv-row" id="d-1-4"><button class="cb" onclick="toggleDeliv('1-4',1)"></button><div class="deliv-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">05</div><div class="deliv-text">Compliance checklist &amp; HR policy drafts</div></div>
+        <div class="deliv-row" id="d-1-5"><button class="cb" onclick="toggleDeliv('1-5',1)"></button><div class="deliv-num" style="background:rgba(124,58,237,0.13);border:1px solid rgba(124,58,237,0.27);color:#7C3AED">06</div><div class="deliv-text">Career pathing framework</div></div>
+      </div>
+      <div class="breakdown-title">Task Completion by Workstream</div>
+      <div class="breakdown-list">
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#7C3AED"></div><span class="breakdown-name">Governance &amp; Culture Framework</span></div><span class="breakdown-count" id="bd-1-0">0/6</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-1-0" style="width:0%;background:#7C3AED;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#7C3AED"></div><span class="breakdown-name">Performance Management Framework</span></div><span class="breakdown-count" id="bd-1-1">0/4</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-1-1" style="width:0%;background:#7C3AED;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#7C3AED"></div><span class="breakdown-name">Recruitment &amp; Onboarding System</span></div><span class="breakdown-count" id="bd-1-2">0/5</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-1-2" style="width:0%;background:#7C3AED;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#7C3AED"></div><span class="breakdown-name">Rewards &amp; Recognition Framework</span></div><span class="breakdown-count" id="bd-1-3">0/4</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-1-3" style="width:0%;background:#7C3AED;height:3px"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PHASE 3 ════════════════ -->
+  <div class="phase-panel" id="panel-2" style="--accent:#2563EB">
+    <div class="phase-header">
+      <div>
+        <div class="phase-title-row"><span class="phase-icon" style="color:#2563EB">◉</span><h2 class="phase-title">Implementation &amp; Rollout</h2></div>
+        <p class="phase-period">Months 4–5 — September–October 2026</p>
+        <p class="phase-summary">Implement systems, embed capability and drive adoption across relevant levels of the organization.</p>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" style="background:#2563EB;color:#fff" onclick="switchView(2,'workstreams',this)">Workstreams</button>
+        <button class="view-btn" onclick="switchView(2,'deliverables',this)">Deliverables</button>
+      </div>
+    </div>
+    <div class="stats-row" style="--accent:#2563EB">
+      <div class="stat-card"><div class="stat-value">4</div><div class="stat-label">Workstreams</div></div>
+      <div class="stat-card"><div class="stat-value">17</div><div class="stat-label">Tasks</div></div>
+      <div class="stat-card"><div class="stat-value">5</div><div class="stat-label">Deliverables</div></div>
+      <div class="stat-card hl"><div class="stat-value" id="p2-done">0</div><div class="stat-label">Completed</div></div>
+    </div>
+    <div class="view-panel active" id="p2-workstreams">
+      <div class="ws-list">
+        <!-- WS 3.1 -->
+        <div class="ws-card" style="--accent:#2563EB">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left"><div class="ws-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">01</div><div><div class="ws-name">Leadership &amp; Culture Workshops</div><div class="ws-meta">5 tasks <span class="ws-done-count" id="ws-2-0-done" style="display:none"></span></div></div></div>
+            <div class="ws-right"><div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="2-0" style="width:0%;background:#2563EB;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="2-0">0%</div></div><span class="ws-chevron">+</span></div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 13</div><div class="task-list">
+              <div class="task-row" id="t-2-0-0"><button class="cb" onclick="toggleTask('2-0-0',2,0)"></button><div class="task-info"><div class="task-text">Facilitate leadership alignment sessions (all locations)</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+              <div class="task-row" id="t-2-0-1"><button class="cb" onclick="toggleTask('2-0-1',2,0)"></button><div class="task-info"><div class="task-text">Deliver governance &amp; accountability workshop</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 14</div><div class="task-list">
+              <div class="task-row" id="t-2-0-2"><button class="cb" onclick="toggleTask('2-0-2',2,0)"></button><div class="task-info"><div class="task-text">Cascade Culture Playbook across all teams</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+              <div class="task-row" id="t-2-0-3"><button class="cb" onclick="toggleTask('2-0-3',2,0)"></button><div class="task-info"><div class="task-text">Coaching: senior leaders on people management</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 15</div><div class="task-list">
+              <div class="task-row" id="t-2-0-4"><button class="cb" onclick="toggleTask('2-0-4',2,0)"></button><div class="task-info"><div class="task-text">Run values orientation for all staff</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <!-- WS 3.2 -->
+        <div class="ws-card" style="--accent:#2563EB">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left"><div class="ws-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">02</div><div><div class="ws-name">Performance System Embedding</div><div class="ws-meta">5 tasks <span class="ws-done-count" id="ws-2-1-done" style="display:none"></span></div></div></div>
+            <div class="ws-right"><div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="2-1" style="width:0%;background:#2563EB;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="2-1">0%</div></div><span class="ws-chevron">+</span></div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 13</div><div class="task-list">
+              <div class="task-row" id="t-2-1-0"><button class="cb" onclick="toggleTask('2-1-0',2,1)"></button><div class="task-info"><div class="task-text">Deploy KPIs with all line managers</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 14</div><div class="task-list">
+              <div class="task-row" id="t-2-1-1"><button class="cb" onclick="toggleTask('2-1-1',2,1)"></button><div class="task-info"><div class="task-text">Establish performance review calendar</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 15</div><div class="task-list">
+              <div class="task-row" id="t-2-1-2"><button class="cb" onclick="toggleTask('2-1-2',2,1)"></button><div class="task-info"><div class="task-text">Track early performance indicators</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+              <div class="task-row" id="t-2-1-3"><button class="cb" onclick="toggleTask('2-1-3',2,1)"></button><div class="task-info"><div class="task-text">Real-time coaching on KPI adoption</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 16</div><div class="task-list">
+              <div class="task-row" id="t-2-1-4"><button class="cb" onclick="toggleTask('2-1-4',2,1)"></button><div class="task-info"><div class="task-text">Conduct first performance check-in cycle</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <!-- WS 3.3 -->
+        <div class="ws-card" style="--accent:#2563EB">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left"><div class="ws-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">03</div><div><div class="ws-name">Recruitment Pipeline &amp; Employer Branding</div><div class="ws-meta">4 tasks <span class="ws-done-count" id="ws-2-2-done" style="display:none"></span></div></div></div>
+            <div class="ws-right"><div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="2-2" style="width:0%;background:#2563EB;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="2-2">0%</div></div><span class="ws-chevron">+</span></div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 13</div><div class="task-list">
+              <div class="task-row" id="t-2-2-0"><button class="cb" onclick="toggleTask('2-2-0',2,2)"></button><div class="task-info"><div class="task-text">Launch structured recruitment process company-wide</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 14</div><div class="task-list">
+              <div class="task-row" id="t-2-2-1"><button class="cb" onclick="toggleTask('2-2-1',2,2)"></button><div class="task-info"><div class="task-text">Activate candidate pipeline tools and mechanisms</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 15</div><div class="task-list">
+              <div class="task-row" id="t-2-2-2"><button class="cb" onclick="toggleTask('2-2-2',2,2)"></button><div class="task-info"><div class="task-text">Initiate employer branding initiatives</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 16</div><div class="task-list">
+              <div class="task-row" id="t-2-2-3"><button class="cb" onclick="toggleTask('2-2-3',2,2)"></button><div class="task-info"><div class="task-text">Run first structured interviews using new process</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <!-- WS 3.4 -->
+        <div class="ws-card" style="--accent:#2563EB">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left"><div class="ws-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">04</div><div><div class="ws-name">Rewards &amp; Recognition Deployment</div><div class="ws-meta">3 tasks <span class="ws-done-count" id="ws-2-3-done" style="display:none"></span></div></div></div>
+            <div class="ws-right"><div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="2-3" style="width:0%;background:#2563EB;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="2-3">0%</div></div><span class="ws-chevron">+</span></div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 15</div><div class="task-list">
+              <div class="task-row" id="t-2-3-0"><button class="cb" onclick="toggleTask('2-3-0',2,3)"></button><div class="task-info"><div class="task-text">Deploy tracking framework for spot recognition</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 16</div><div class="task-list">
+              <div class="task-row" id="t-2-3-1"><button class="cb" onclick="toggleTask('2-3-1',2,3)"></button><div class="task-info"><div class="task-text">Cascade reward parameters to all team levels</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#2563EB">Week 17</div><div class="task-list">
+              <div class="task-row" id="t-2-3-2"><button class="cb" onclick="toggleTask('2-3-2',2,3)"></button><div class="task-info"><div class="task-text">Run first recognition cycle</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="view-panel" id="p2-deliverables">
+      <p class="deliv-intro">Committed outputs at the close of Implementation &amp; Rollout. Tick each off when delivered.</p>
+      <div class="deliv-list">
+        <div class="deliv-row" id="d-2-0"><button class="cb" onclick="toggleDeliv('2-0',2)"></button><div class="deliv-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">01</div><div class="deliv-text">Staff trained and integrated into new processes</div></div>
+        <div class="deliv-row" id="d-2-1"><button class="cb" onclick="toggleDeliv('2-1',2)"></button><div class="deliv-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">02</div><div class="deliv-text">Performance process initiated and running</div></div>
+        <div class="deliv-row" id="d-2-2"><button class="cb" onclick="toggleDeliv('2-2',2)"></button><div class="deliv-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">03</div><div class="deliv-text">Recruitment process active and operational</div></div>
+        <div class="deliv-row" id="d-2-3"><button class="cb" onclick="toggleDeliv('2-3',2)"></button><div class="deliv-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">04</div><div class="deliv-text">Culture &amp; discipline reinforced organization-wide</div></div>
+        <div class="deliv-row" id="d-2-4"><button class="cb" onclick="toggleDeliv('2-4',2)"></button><div class="deliv-num" style="background:rgba(37,99,235,0.13);border:1px solid rgba(37,99,235,0.27);color:#2563EB">05</div><div class="deliv-text">Rewards framework deployed and in use</div></div>
+      </div>
+      <div class="breakdown-title">Task Completion by Workstream</div>
+      <div class="breakdown-list">
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#2563EB"></div><span class="breakdown-name">Leadership &amp; Culture Workshops</span></div><span class="breakdown-count" id="bd-2-0">0/5</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-2-0" style="width:0%;background:#2563EB;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#2563EB"></div><span class="breakdown-name">Performance System Embedding</span></div><span class="breakdown-count" id="bd-2-1">0/5</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-2-1" style="width:0%;background:#2563EB;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#2563EB"></div><span class="breakdown-name">Recruitment Pipeline &amp; Employer Branding</span></div><span class="breakdown-count" id="bd-2-2">0/4</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-2-2" style="width:0%;background:#2563EB;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#2563EB"></div><span class="breakdown-name">Rewards &amp; Recognition Deployment</span></div><span class="breakdown-count" id="bd-2-3">0/3</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-2-3" style="width:0%;background:#2563EB;height:3px"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════ PHASE 4 ════════════════ -->
+  <div class="phase-panel" id="panel-3" style="--accent:#059669">
+    <div class="phase-header">
+      <div>
+        <div class="phase-title-row"><span class="phase-icon" style="color:#059669">◐</span><h2 class="phase-title">Monitor, Review &amp; Transfer</h2></div>
+        <p class="phase-period">Month 6 — November 2026</p>
+        <p class="phase-summary">Review systems implemented, ensure knowledge transfer for sustainable, independent operations.</p>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" style="background:#059669;color:#fff" onclick="switchView(3,'workstreams',this)">Workstreams</button>
+        <button class="view-btn" onclick="switchView(3,'deliverables',this)">Deliverables</button>
+      </div>
+    </div>
+    <div class="stats-row" style="--accent:#059669">
+      <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Workstreams</div></div>
+      <div class="stat-card"><div class="stat-value">11</div><div class="stat-label">Tasks</div></div>
+      <div class="stat-card"><div class="stat-value">4</div><div class="stat-label">Deliverables</div></div>
+      <div class="stat-card hl"><div class="stat-value" id="p3-done">0</div><div class="stat-label">Completed</div></div>
+    </div>
+    <div class="view-panel active" id="p3-workstreams">
+      <div class="ws-list">
+        <!-- WS 4.1 -->
+        <div class="ws-card" style="--accent:#059669">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left"><div class="ws-num" style="background:rgba(5,150,105,0.13);border:1px solid rgba(5,150,105,0.27);color:#059669">01</div><div><div class="ws-name">Performance Monitoring</div><div class="ws-meta">4 tasks <span class="ws-done-count" id="ws-3-0-done" style="display:none"></span></div></div></div>
+            <div class="ws-right"><div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="3-0" style="width:0%;background:#059669;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="3-0">0%</div></div><span class="ws-chevron">+</span></div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#059669">Week 21</div><div class="task-list">
+              <div class="task-row" id="t-3-0-0"><button class="cb" onclick="toggleTask('3-0-0',3,0)"></button><div class="task-info"><div class="task-text">Monitor KPI performance across all functions</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+              <div class="task-row" id="t-3-0-1"><button class="cb" onclick="toggleTask('3-0-1',3,0)"></button><div class="task-info"><div class="task-text">Track staff adoption of new processes</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#059669">Week 22</div><div class="task-list">
+              <div class="task-row" id="t-3-0-2"><button class="cb" onclick="toggleTask('3-0-2',3,0)"></button><div class="task-info"><div class="task-text">Identify adoption gaps and escalate</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+              <div class="task-row" id="t-3-0-3"><button class="cb" onclick="toggleTask('3-0-3',3,0)"></button><div class="task-info"><div class="task-text">Compile Performance Adoption Report</div><span class="owner-tag" style="background:rgba(37,99,235,0.13);color:#2563EB;border:1px solid rgba(37,99,235,0.2)">Associate</span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <!-- WS 4.2 -->
+        <div class="ws-card" style="--accent:#059669">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left"><div class="ws-num" style="background:rgba(5,150,105,0.13);border:1px solid rgba(5,150,105,0.27);color:#059669">02</div><div><div class="ws-name">Audit &amp; Process Review</div><div class="ws-meta">3 tasks <span class="ws-done-count" id="ws-3-1-done" style="display:none"></span></div></div></div>
+            <div class="ws-right"><div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="3-1" style="width:0%;background:#059669;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="3-1">0%</div></div><span class="ws-chevron">+</span></div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#059669">Week 21</div><div class="task-list">
+              <div class="task-row" id="t-3-1-0"><button class="cb" onclick="toggleTask('3-1-0',3,1)"></button><div class="task-info"><div class="task-text">Conduct follow-up audits on compliance</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#059669">Week 22</div><div class="task-list">
+              <div class="task-row" id="t-3-1-1"><button class="cb" onclick="toggleTask('3-1-1',3,1)"></button><div class="task-info"><div class="task-text">Adjust SOPs and workflows based on feedback</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#059669">Week 23</div><div class="task-list">
+              <div class="task-row" id="t-3-1-2"><button class="cb" onclick="toggleTask('3-1-2',3,1)"></button><div class="task-info"><div class="task-text">Refine performance frameworks where needed</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <!-- WS 4.3 -->
+        <div class="ws-card" style="--accent:#059669">
+          <button class="ws-toggle-btn" onclick="toggleWs(this)">
+            <div class="ws-left"><div class="ws-num" style="background:rgba(5,150,105,0.13);border:1px solid rgba(5,150,105,0.27);color:#059669">03</div><div><div class="ws-name">Knowledge Transfer &amp; Handover</div><div class="ws-meta">4 tasks <span class="ws-done-count" id="ws-3-2-done" style="display:none"></span></div></div></div>
+            <div class="ws-right"><div class="ws-mini"><div class="progress-track" style="height:3px"><div class="progress-fill ws-bar" data-ws="3-2" style="width:0%;background:#059669;height:3px"></div></div><div class="ws-mini-pct ws-pct" data-ws="3-2">0%</div></div><span class="ws-chevron">+</span></div>
+          </button>
+          <div class="ws-body">
+            <div class="week-group"><div class="week-label" style="color:#059669">Week 23</div><div class="task-list">
+              <div class="task-row" id="t-3-2-0"><button class="cb" onclick="toggleTask('3-2-0',3,2)"></button><div class="task-info"><div class="task-text">Handover governance dashboards to Okeyson team</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+              <div class="task-row" id="t-3-2-1"><button class="cb" onclick="toggleTask('3-2-1',3,2)"></button><div class="task-info"><div class="task-text">Deliver final HR &amp; business systems handbook</div><span class="owner-tag" style="background:rgba(124,58,237,0.13);color:#7C3AED;border:1px solid rgba(124,58,237,0.2)">Partner</span></div></div>
+            </div></div>
+            <div class="week-group"><div class="week-label" style="color:#059669">Week 24</div><div class="task-list">
+              <div class="task-row" id="t-3-2-2"><button class="cb" onclick="toggleTask('3-2-2',3,2)"></button><div class="task-info"><div class="task-text">Present sustainability roadmap (next 6–12 months)</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+              <div class="task-row" id="t-3-2-3"><button class="cb" onclick="toggleTask('3-2-3',3,2)"></button><div class="task-info"><div class="task-text">Closing debrief with Okeyson leadership</div><span class="owner-tag" style="background:rgba(79,70,229,0.13);color:#4F46E5;border:1px solid rgba(79,70,229,0.2)">Engagement Lead</span></div></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="view-panel" id="p3-deliverables">
+      <p class="deliv-intro">Committed outputs at the close of Monitor, Review &amp; Transfer. Tick each off when delivered.</p>
+      <div class="deliv-list">
+        <div class="deliv-row" id="d-3-0"><button class="cb" onclick="toggleDeliv('3-0',3)"></button><div class="deliv-num" style="background:rgba(5,150,105,0.13);border:1px solid rgba(5,150,105,0.27);color:#059669">01</div><div class="deliv-text">Performance Adoption Report</div></div>
+        <div class="deliv-row" id="d-3-1"><button class="cb" onclick="toggleDeliv('3-1',3)"></button><div class="deliv-num" style="background:rgba(5,150,105,0.13);border:1px solid rgba(5,150,105,0.27);color:#059669">02</div><div class="deliv-text">Final HR &amp; Business Systems Handbook</div></div>
+        <div class="deliv-row" id="d-3-2"><button class="cb" onclick="toggleDeliv('3-2',3)"></button><div class="deliv-num" style="background:rgba(5,150,105,0.13);border:1px solid rgba(5,150,105,0.27);color:#059669">03</div><div class="deliv-text">Sustainability roadmap for the next 6–12 months</div></div>
+        <div class="deliv-row" id="d-3-3"><button class="cb" onclick="toggleDeliv('3-3',3)"></button><div class="deliv-num" style="background:rgba(5,150,105,0.13);border:1px solid rgba(5,150,105,0.27);color:#059669">04</div><div class="deliv-text">Governance dashboards handed over</div></div>
+      </div>
+      <div class="breakdown-title">Task Completion by Workstream</div>
+      <div class="breakdown-list">
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#059669"></div><span class="breakdown-name">Performance Monitoring</span></div><span class="breakdown-count" id="bd-3-0">0/4</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-3-0" style="width:0%;background:#059669;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#059669"></div><span class="breakdown-name">Audit &amp; Process Review</span></div><span class="breakdown-count" id="bd-3-1">0/3</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-3-1" style="width:0%;background:#059669;height:3px"></div></div></div>
+        <div class="breakdown-row"><div class="breakdown-top"><div class="breakdown-name-wrap"><div class="breakdown-dot" style="background:#059669"></div><span class="breakdown-name">Knowledge Transfer &amp; Handover</span></div><span class="breakdown-count" id="bd-3-2">0/4</span></div><div class="progress-track" style="height:3px"><div class="progress-fill" id="bd-bar-3-2" style="width:0%;background:#059669;height:3px"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Legend ── -->
+  <div class="legend">
+    <span class="legend-title">Team</span>
+    <div class="legend-item"><div class="legend-dot" style="background:#4F46E5"></div><span class="legend-name">Engagement Lead</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7C3AED"></div><span class="legend-name">Partner</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2563EB"></div><span class="legend-name">Associate</span></div>
+    <span class="legend-hint">Click any checkbox to mark a task done</span>
+  </div>
+
+</div>
+
+<script>
+// ── Data: workstream task counts per phase ──
+const WS_COUNTS = {
+  0: [5,4,4],
+  1: [6,4,5,4],
+  2: [5,5,4,3],
+  3: [4,3,4]
+};
+const PHASE_TASKS = { 0:13, 1:19, 2:17, 3:11 };
+const PHASE_DELIVS = { 0:3, 1:6, 2:5, 3:4 };
+const PHASE_TOTALS = { 0:16, 1:25, 2:22, 3:15 };
+const ACCENTS = ['#4F46E5','#7C3AED','#2563EB','#059669'];
+
+// Track done state
+const taskDone = {};
+const delivDone = {};
+
+function p(n,d){ return d ? Math.round((n/d)*100) : 0; }
+
+function updateAll() {
+  // Global
+  let gDone=0, gTotal=0;
+  [0,1,2,3].forEach(ph=>{
+    let phDone=0;
+    // tasks
+    for(let wi=0; wi<WS_COUNTS[ph].length; wi++){
+      let wsDone=0;
+      for(let ti=0; ti<WS_COUNTS[ph][wi]; ti++){
+        const key=`${ph}-${wi}-${ti}`;
+        if(taskDone[key]){ wsDone++; phDone++; gDone++; }
+        gTotal++;
+      }
+      // ws bar
+      const wsPct = p(wsDone, WS_COUNTS[ph][wi]);
+      const barEl = document.querySelector(`.ws-bar[data-ws="${ph}-${wi}"]`);
+      const pctEl = document.querySelector(`.ws-pct[data-ws="${ph}-${wi}"]`);
+      const doneEl = document.getElementById(`ws-${ph}-${wi}-done`);
+      if(barEl) barEl.style.width = wsPct+'%';
+      if(pctEl) pctEl.textContent = wsPct+'%';
+      if(doneEl){ if(wsDone>0){ doneEl.textContent=`· ${wsDone} done`; doneEl.style.display='inline'; } else { doneEl.style.display='none'; } }
+      // breakdown
+      const bdEl = document.getElementById(`bd-${ph}-${wi}`);
+      const bdBar = document.getElementById(`bd-bar-${ph}-${wi}`);
+      if(bdEl) bdEl.textContent = `${wsDone}/${WS_COUNTS[ph][wi]}`;
+      if(bdBar) bdBar.style.width = wsPct+'%';
+    }
+    // deliverables
+    let dDone=0;
+    for(let di=0; di<PHASE_DELIVS[ph]; di++){
+      if(delivDone[`${ph}-${di}`]){ dDone++; phDone++; }
+      gTotal++;
+    }
+    // phase done stat
+    const phEl = document.getElementById(`p${ph}-done`);
+    if(phEl) phEl.textContent = phDone;
+    // tab bar + count
+    const tabBar = document.querySelector(`.tab-bar-${ph}`);
+    const tabCount = document.querySelector(`.tab-count-${ph}`);
+    const phPct = p(phDone, PHASE_TOTALS[ph]);
+    if(tabBar) tabBar.style.width = phPct+'%';
+    if(tabCount) tabCount.textContent = `${phDone}/${PHASE_TOTALS[ph]} complete`;
+  });
+  // global bar
+  const gpct = p(gDone, gTotal);
+  const gBar = document.getElementById('global-bar');
+  const gCount = document.getElementById('global-count');
+  if(gBar) gBar.style.width = gpct+'%';
+  if(gCount) gCount.textContent = `${gDone} / ${gTotal} · ${gpct}%`;
+}
+
+function toggleTask(key, ph, wi) {
+  taskDone[key] = !taskDone[key];
+  const row = document.getElementById('t-'+key);
+  const btn = row ? row.querySelector('.cb') : null;
+  if(row) row.classList.toggle('done', taskDone[key]);
+  if(btn){ btn.classList.toggle('checked', taskDone[key]); btn.innerHTML = taskDone[key] ? '<span class="cb-tick">✓</span>' : ''; }
+  updateAll();
+}
+
+function toggleDeliv(key, ph) {
+  delivDone[key] = !delivDone[key];
+  const row = document.getElementById('d-'+key);
+  const btn = row ? row.querySelector('.cb') : null;
+  const numEl = row ? row.querySelector('.deliv-num') : null;
+  const badge = row ? row.querySelector('.delivered-badge') : null;
+  if(row) row.classList.toggle('done', delivDone[key]);
+  if(btn){ btn.classList.toggle('checked', delivDone[key]); btn.innerHTML = delivDone[key] ? '<span class="cb-tick">✓</span>' : ''; }
+  if(numEl) numEl.textContent = delivDone[key] ? '✓' : String(parseInt(key.split('-')[1])+1).padStart(2,'0');
+  if(badge) badge.style.display = delivDone[key] ? 'inline' : 'none';
+  updateAll();
+}
+
+function switchPhase(idx) {
+  document.querySelectorAll('.phase-panel').forEach((p,i)=>p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active', i===idx);
+    b.style.borderBottomColor = i===idx ? ACCENTS[i] : 'transparent';
+  });
+}
+
+function switchView(phIdx, view, btn) {
+  const ws = document.getElementById(`p${phIdx}-workstreams`);
+  const dl = document.getElementById(`p${phIdx}-deliverables`);
+  if(ws) ws.classList.toggle('active', view==='workstreams');
+  if(dl) dl.classList.toggle('active', view==='deliverables');
+  // toggle buttons
+  const panel = document.getElementById(`panel-${phIdx}`);
+  if(panel) {
+    panel.querySelectorAll('.view-btn').forEach(b=>{
+      b.classList.remove('active');
+      b.style.background='transparent'; b.style.color='#6B7280';
+    });
+  }
+  btn.classList.add('active');
+  btn.style.background = ACCENTS[phIdx];
+  btn.style.color = '#fff';
+}
+
+function toggleWs(btn) {
+  const card = btn.closest('.ws-card');
+  card.classList.toggle('open');
+}
+
+// Add delivered badge spans to deliverable rows on load
+document.querySelectorAll('.deliv-row').forEach(row=>{
+  if(!row.querySelector('.delivered-badge')){
+    const badge = document.createElement('span');
+    badge.className = 'delivered-badge';
+    badge.textContent = 'Delivered';
+    badge.style.display = 'none';
+    row.appendChild(badge);
+  }
+});
+</script>
+
+</body>
+</html>
